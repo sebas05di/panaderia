@@ -1,29 +1,33 @@
 'use strict';
 
-let express = require('express');
-let bodyParser = require('body-parser');
-let mongoose = require('mongoose');
-let cors = require('cors');
+require('dotenv').config();
 
-let application = express();
+const express = require('express');
+const cors = require('cors');
 
-// IMPORTAR RUTAS (Aquí es donde unimos las carpetas)
-let usuarios_rutas = require('./routes/users'); 
+const application = express();
 
-// CONEXIÓN A LA BASE DE DATOS
-// Usamos 'panaderia' como nombre de la DB para que Mongo la cree automáticamente
-mongoose.connect('mongodb://localhost:27017/panaderia')
-    .then(() => {
-        console.log("¡Conexión a MongoDB exitosa para la Panadería!");
-    })
-    .catch(err => console.log("Error al conectar a la DB:", err));
+// Middlewares
+application.use(express.json());
+application.use(express.urlencoded({ extended: true }));
+application.use(cors());
 
-// CONFIGURACIÓN DE MIDDLEWARES
-application.use(bodyParser.json()); // Entender los JSON que enviamos
-application.use(bodyParser.urlencoded({ extended: true }));
-application.use(cors()); // Permitir conexiones externas
+// Rutas
+const authRoutes = require('./routes/auth');
+const ventasRoutes = require('./routes/ventas');
+const gastosRoutes = require('./routes/gastos');
+const preparacionesRoutes = require('./routes/preparaciones');
+const stockRoutes = require('./routes/stock');
 
-// CARGAR RUTAS
-application.use(usuarios_rutas);
+application.use('/api', authRoutes);
+application.use('/api', ventasRoutes);
+application.use('/api', gastosRoutes);
+application.use('/api', preparacionesRoutes);
+application.use('/api', stockRoutes);
+
+// 404
+application.use((req, res) => {
+    res.status(404).send({ ok: false, mensaje: 'Ruta no encontrada' });
+});
 
 module.exports = application;

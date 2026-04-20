@@ -1,9 +1,21 @@
 'use strict';
 
-let application = require('./application'); // Traemos la configuración
+require('dotenv').config();
 
-let port = 4000; // El puerto donde correrá tu API
+const mongoose = require('mongoose');
+const application = require('./application');
 
-application.listen(port, () => {
-    console.log(`Servidor de la Panadería corriendo en: http://localhost:${port}`);
-});
+const port = process.env.PORT || 3000;
+const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/panaderia';
+
+mongoose.connect(mongoUri)
+    .then(() => {
+        console.log('¡Conexión a MongoDB exitosa para la Panadería!');
+        application.listen(port, () => {
+            console.log(`Servidor de la Panadería corriendo en: http://localhost:${port}`);
+        });
+    })
+    .catch(err => {
+        console.error('Error al conectar a la DB:', err);
+        process.exit(1);
+    });
