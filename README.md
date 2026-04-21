@@ -187,4 +187,6 @@ curl -X POST http://localhost:3000/api/preparaciones \
 
 ## Autor
 
-Sebastian Lopez
+- Mariana Patiño
+- Mariana Gutierrez
+- Sebastian Lopez
