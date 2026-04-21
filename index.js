@@ -1,21 +1,34 @@
 'use strict';
 
-require('dotenv').config();
+const env = require('./config/env');
+const db = require('./config/database');
+const { crearServidor } = require('./server');
+const logger = require('./core/logger');
 
-const mongoose = require('mongoose');
-const application = require('./application');
+async function iniciar() {
+    await db.conectar();
 
-const port = process.env.PORT || 3000;
-const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/panaderia';
+    const servidor = crearServidor();
+    servidor.listen(env.puerto, () => {
+        logger.info(`Servidor de la Panadería corriendo en: http://localhost:${env.puerto}`);
+    });
 
-mongoose.connect(mongoUri)
-    .then(() => {
-        console.log('¡Conexión a MongoDB exitosa para la Panadería!');
-        application.listen(port, () => {
-            console.log(`Servidor de la Panadería corriendo en: http://localhost:${port}`);
+    const apagar = async (senal) => {
+        logger.info(`Señal ${senal} recibida. Cerrando servidor...`);
+        servidor.close(async () => {
+            await db.desconectar();
+            process.exit(0);
         });
-    })
-    .catch(err => {
-        console.error('Error al conectar a la DB:', err);
+        setTimeout(() => process.exit(1), 10000).unref();
+    };
+
+    process.on('SIGINT', () => apagar('SIGINT'));
+    process.on('SIGTERM', () => apagar('SIGTERM'));
+    process.on('unhandledRejection', (err) => logger.error('Unhandled rejection', err));
+    process.on('uncaughtException', (err) => {
+        logger.error('Uncaught exception', err);
         process.exit(1);
     });
+}
+
+iniciar();

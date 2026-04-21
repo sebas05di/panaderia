@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "PowerShell(npm install 2>&1)",
+      "PowerShell(node -e \"require\\('./server'\\); console.log\\('OK server loads'\\)\")",
+      "PowerShell($env:JWT_SECRET=\"test\"; $env:MONGODB_URI=\"mongodb://localhost/test\"; node -e \"const s = require\\('./server'\\); const srv = s.crearServidor\\(\\); console.log\\('OK — rutas registradas:', s.router.rutas.length\\);\")"
     ]
   }
 }

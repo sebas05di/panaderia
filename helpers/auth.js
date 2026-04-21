@@ -1,6 +1,7 @@
 'use strict';
 
 const jwt = require('jsonwebtoken');
+const env = require('../config/env');
 
 function firmarToken(usuario) {
     const payload = {
@@ -8,13 +9,13 @@ function firmarToken(usuario) {
         correo: usuario.correo,
         rol: usuario.rol
     };
-    return jwt.sign(payload, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRES_IN || '8h'
+    return jwt.sign(payload, env.jwtSecret, {
+        expiresIn: env.jwtExpiraEn
     });
 }
 
 function verificarJwt(token) {
-    return jwt.verify(token, process.env.JWT_SECRET);
+    return jwt.verify(token, env.jwtSecret);
 }
 
 module.exports = { firmarToken, verificarJwt };

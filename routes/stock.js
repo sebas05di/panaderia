@@ -1,10 +1,11 @@
 'use strict';
 
-const express = require('express');
-const router = express.Router();
+const Router = require('../core/router');
 const stockCtrl = require('../controllers/stock');
 const verificarToken = require('../middleware/verificarToken');
 const soloAdmin = require('../middleware/soloAdmin');
+
+const router = new Router();
 
 router.get('/stock', verificarToken, stockCtrl.listar);
 router.get('/stock/:id', verificarToken, stockCtrl.detalle);
